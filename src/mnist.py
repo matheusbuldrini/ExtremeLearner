@@ -16,7 +16,7 @@ import numpy as np
 from torchvision.datasets import MNIST
 from sklearn.preprocessing import OneHotEncoder
 
-def load():
+def load(official_split=False):
     image_size = 28 * 28
 
     # download or load 
@@ -48,6 +48,9 @@ def load():
     encoder = OneHotEncoder(sparse_output=False)
     Y_train = encoder.fit_transform(y_train.reshape(-1, 1))
     Y_test = encoder.transform(y_test.reshape(-1, 1))
+
+    if official_split:
+        return X_train, Y_train, X_test, Y_test
     
     X = np.concatenate((X_train, X_test), axis=0)
     Y = np.concatenate((Y_train, Y_test), axis=0)
