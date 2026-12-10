@@ -138,7 +138,7 @@ for dataset in DATASETS:
             metrics = evaluate(build_model(config, seed), X_train, Y_train, X_val, Y_val)
             res = {"dataset": name, **config, "split_seed": SPLIT_SEED,"seed": seed, **metrics}
             selection_results.append(res)
-            # pprint.pprint(res)
+            print(f"MS {str(res)}")
 
     best_params[name] = pick_best(selection_results, name)
     print(f"best config for {name}: {best_params[name]}")
@@ -176,7 +176,7 @@ for dataset in DATASETS:
             "test_predict_time": test_predict_time,
         }
         final_results.append(res)
-        # pprint.pprint(res)
+        print(f"FA {str(res)}")
 
 
 # summary (mean) over the init seeds of the final results (fit on train+val and testes on test set)
