@@ -25,7 +25,7 @@ SEEDS_FOR_FINAL_ASSESSMENT = list(range(1000, 1030))  # 30 seeds
 
 HIDDEN_UNITS = [10, 25, 50, 100, 200]
 ACTIVATIONS = [af.sigmoid, af.tanh, af.relu]
-REGULARIZATIONS = [1e-5, 1e-3, 1e-1, 1.0]
+REGULARIZATIONS = [1e-5] #, 1e-3, 1e-1, 1.0]
 ENSEMBLE_SIZES = [1, 3, 5, 7, 10, 15]  # k=1 is a standard ELM
 
 
@@ -153,46 +153,52 @@ for dataset in DATASETS:
     config = best_params[name]
     print(f"\n---------final test: {name}")
 
-    for seed in SEEDS_FOR_FINAL_ASSESSMENT:
-        model = build_model(config, seed)
-        start = time.perf_counter()
-        model.fit(X_trainval, Y_trainval)
-        training_time = time.perf_counter() - start
+    for k in ENSEMBLE_SIZES:
+        final_config = {**config, "k": k}
+        for seed in SEEDS_FOR_FINAL_ASSESSMENT:
+            model = build_model(final_config, seed)
+            start = time.perf_counter()
+            model.fit(X_trainval, Y_trainval)
+            training_time = time.perf_counter() - start
 
-        start = time.perf_counter()
-        train_predictions = model.predict(X_trainval)
-        train_predict_time = time.perf_counter() - start
+            start = time.perf_counter()
+            train_predictions = model.predict(X_trainval)
+            train_predict_time = time.perf_counter() - start
 
-        start = time.perf_counter()
-        test_predictions = model.predict(X_test)
-        test_predict_time = time.perf_counter() - start
+            start = time.perf_counter()
+            test_predictions = model.predict(X_test)
+            test_predict_time = time.perf_counter() - start
 
-        res = {
-            "dataset": name, **{key: config[key] for key in ("hidden_units", "regularization", "activation", "k")},
-            "split_seed": SPLIT_SEED, "seed": seed,
-            "train_accuracy": float(np.mean(train_predictions == one_hot_to_label(Y_trainval))),
-            "test_accuracy": float(np.mean(test_predictions == one_hot_to_label(Y_test))),
-            "training_time": training_time,
-            "train_predict_time": train_predict_time,
-            "test_predict_time": test_predict_time,
-        }
-        final_results.append(res)
-        print(f"FA {str(res)}")
+            res = {
+                "dataset": name, **{key: final_config[key] for key in ("hidden_units", "regularization", "activation", "k")},
+                "split_seed": SPLIT_SEED, "seed": seed,
+                "train_accuracy": float(np.mean(train_predictions == one_hot_to_label(Y_trainval))),
+                "test_accuracy": float(np.mean(test_predictions == one_hot_to_label(Y_test))),
+                "training_time": training_time,
+                "train_predict_time": train_predict_time,
+                "test_predict_time": test_predict_time,
+            }
+            final_results.append(res)
+            print(f"FA {str(res)}")
 
 
-# summary (mean) over the init seeds of the final results (fit on train+val and testes on test set)
+# summary (mean) over the init seeds of the final results (fit on train+val and tested on test set)
 summaries = {}
 for name, config in best_params.items():
-    res = [r for r in final_results if r["dataset"] == name]
     summaries[name] = {
-        "selected_params": {key: config[key] for key in ("hidden_units", "regularization", "activation", "k")},
-        "mean_test_accuracy": float(np.mean([r["test_accuracy"] for r in res])),
-        "std_test_accuracy": float(np.std([r["test_accuracy"] for r in res])),
-        "mean_train_accuracy": float(np.mean([r["train_accuracy"] for r in res])),
-        "mean_training_time": float(np.mean([r["training_time"] for r in res])),
-        "mean_test_predict_time": float(np.mean([r["test_predict_time"] for r in res])),
-        "seeds_for_final_assessment": len(res),
+        "selected_params": {key: config[key] for key in ("hidden_units", "regularization", "activation")},
+        "ensemble_sizes": {},
     }
+    for k in ENSEMBLE_SIZES:
+        res = [r for r in final_results if r["dataset"] == name and r["k"] == k]
+        summaries[name]["ensemble_sizes"][str(k)] = {
+            "mean_test_accuracy": float(np.mean([r["test_accuracy"] for r in res])),
+            "std_test_accuracy": float(np.std([r["test_accuracy"] for r in res])),
+            "mean_train_accuracy": float(np.mean([r["train_accuracy"] for r in res])),
+            "mean_training_time": float(np.mean([r["training_time"] for r in res])),
+            "mean_test_predict_time": float(np.mean([r["test_predict_time"] for r in res])),
+            "seeds_for_final_assessment": len(res),
+        }
 
 def save_jsonl(path, records):
     path.parent.mkdir(parents=True, exist_ok=True)
