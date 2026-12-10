@@ -21,4 +21,6 @@ def load():
     encoder = OneHotEncoder(sparse_output=False)
     Y = encoder.fit_transform(y.reshape(-1, 1))
 
+    # labels are integers starting at 0
+    # because we use argmax and bincount
     return X.astype(np.float64), Y.astype(np.float64)

@@ -59,6 +59,7 @@ class ELM:
     def out(self, X):
         return self.activation(X @ self.W1 + self.b1) @ self.W2
 
+    # predictions are integers starting in 0
     def predict(self, X):
         out = self.out(X)
         return np.argmax(out, axis=1)

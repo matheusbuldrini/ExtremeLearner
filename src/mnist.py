@@ -52,4 +52,6 @@ def load():
     X = np.concatenate((X_train, X_test), axis=0)
     Y = np.concatenate((Y_train, Y_test), axis=0)
 
+    # labels are integers starting at 0
+    # because we use argmax and bincount
     return X, Y
