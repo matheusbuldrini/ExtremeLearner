@@ -18,7 +18,8 @@ import monk3
 DATASETS = [iris, mnist, monk1, monk2, monk3]
 SPLIT_SEED = 0
 VALIDATION_SET_SIZE = 0.20
-SEEDS_FOR_MODEL_SELECTION = list(range(100, 110))  # 10 seeds
+#SEEDS_FOR_MODEL_SELECTION = list(range(100, 110))  # 10 seeds
+SEEDS_FOR_MODEL_SELECTION = [100]
 SEEDS_FOR_FINAL_ASSESSMENT = list(range(1000, 1030))  # 30 seeds
 
 
