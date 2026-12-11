@@ -37,7 +37,7 @@ jobs:
           -r requirements.txt
       - name: Run model selection
         run: >-
-          python src/run_experiments.py
+          python -u src/run_experiments.py
           --phase select
           --job-id ${{ matrix.job_id }}
           --num-jobs 5
@@ -78,7 +78,7 @@ jobs:
           merge-multiple: true
       - name: Aggregate model-selection results
         run: >-
-          python src/run_experiments.py
+          python -u src/run_experiments.py
           --phase aggregate-selection
           --num-jobs 5
           --datasets $DATASETS
@@ -121,7 +121,7 @@ jobs:
           path: src/results
       - name: Run final experiments
         run: >-
-          python src/run_experiments.py
+          python -u src/run_experiments.py
           --phase experiments
           --job-id ${{ matrix.job_id }}
           --num-jobs 5
@@ -167,7 +167,7 @@ jobs:
           merge-multiple: true
       - name: Summarize experiments
         run: >-
-          python src/run_experiments.py
+          python -u src/run_experiments.py
           --phase summarize
           --num-jobs 5
           --datasets $DATASETS
