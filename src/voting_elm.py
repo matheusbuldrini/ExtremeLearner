@@ -15,8 +15,9 @@ class VotingELM:
     # create and train k ELMs
     def fit(self, X, Y):
         self.models = []
-        for i in range(self.k):
-            seed = self.initial_seed + i
+        # each initial_seed gets a SeedSequence basedon the seed
+        child_seeds = np.random.SeedSequence(self.initial_seed).spawn(self.k)
+        for seed in child_seeds:
             elm = ELM(self.hidden_units,self.activation, self.regularization, self.solver, seed)
             self.models.append(elm.fit(X, Y))
 
