@@ -244,10 +244,14 @@ def run_model_selection(job_id, num_jobs):
         name = dataset.__name__
         X_train, Y_train, X_val, Y_val, _, _ = load_dataset_splits(dataset)
         X_train, X_val, _ = preprocess_data(dataset, X_train, X_val)
+        configurations = get_model_selection_configurations()
+        total_runs = len(configurations) * len(seeds)
+        current_run = 0
         print(f"\nModel selection: {name}; job {job_id}/{num_jobs}; seeds={seeds}")
 
-        for config in get_model_selection_configurations():
+        for config in configurations:
             for seed in seeds:
+                current_run += 1
                 metrics = evaluate_validation(config, seed, X_train, Y_train, X_val, Y_val)
                 result = {
                     "dataset": name,
@@ -257,7 +261,7 @@ def run_model_selection(job_id, num_jobs):
                     **metrics,
                 }
                 append_jsonl(output, result)
-                print(result)
+                print(f"[{current_run}/{total_runs}] {result}", flush=True)
 
     print(f"Model-selection results saved to {output}")
 
@@ -357,10 +361,13 @@ def run_experiments(job_id, num_jobs):
         X_trainval, _, X_test = preprocess_data(dataset, X_trainval, X_test=X_test)
         
         configurations = get_experiment_configurations(best_params[name])
+        total_runs = len(configurations) * len(seeds)
+        current_run = 0
         print(f"\nExperiments: {name}; job {job_id}/{num_jobs}; seeds={seeds}")
 
         for config in configurations:
             for seed in seeds:
+                current_run += 1
                 metrics = evaluate_test(config, seed, X_trainval, Y_trainval, X_test, Y_test)
                 result = {
                     "dataset": name,
@@ -371,7 +378,7 @@ def run_experiments(job_id, num_jobs):
                     **metrics,
                 }
                 append_jsonl(output, result)
-                print(result)
+                print(f"[{current_run}/{total_runs}] {result}", flush=True)
 
     print(f"Experiment results saved to {output}")
 
