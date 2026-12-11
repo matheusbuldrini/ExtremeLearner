@@ -1,20 +1,16 @@
 name: Run
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       datasets:
         description: "Space-separated datasets to run (iris, mnist, monk1, monk2, monk3)"
         required: false
         type: string
-        default: "iris monk1"
+        default: "iris mnist monk1 monk2 monk3"
 
 env:
-  DATASETS: ${{ inputs.datasets || 'iris monk1' }}
+  DATASETS: ${{ inputs.datasets || 'iris mnist monk1 monk2 monk3' }}
 
 jobs:
   model-selection:
