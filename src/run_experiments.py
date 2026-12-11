@@ -37,19 +37,24 @@ NUMBER_OF_MODEL_SELECTION_SEEDS = 5
 FINAL_ASSESSMENT_SEED_START = 1000
 NUMBER_OF_FINAL_SEEDS = 25
 
+# params to be selected by model selection phase (hold-out validation)
 MODEL_SELECTION_HIDDEN_UNITS = [10, 25, 50, 100, 200]
 ACTIVATIONS = [af.sigmoid, af.tanh, af.relu]
 REGULARIZATIONS = [1e-5, 1e-3, 1e-1, 1.0]
 
-ENSEMBLE_SIZES_FOR_ACCURACY = [1, 3, 5, 7, 10, 15]
-HIDDEN_UNITS_FOR_CAPACITY_SWEEP = [10, 25, 50, 100, 200]
-ENSEMBLE_SIZES_FOR_CAPACITY_SWEEP = [1, 3, 5, 10]
+# params for final experiments (will vary these)
+ENSEMBLE_SIZES_FOR_ACCURACY = [1, 2, 4, 8, 16, 32]
+HIDDEN_UNITS_FOR_CAPACITY_SWEEP = [8, 16, 32, 64, 128, 256]
+ENSEMBLE_SIZES_FOR_CAPACITY_SWEEP = [1, 2, 4, 8, 16, 32]
 
+# configs with same number of hidden units (ensamble_size * hidden_units)
 FIXED_CAPACITY_CONFIGURATIONS = [
-    (1, 100),
-    (2, 50),
-    (4, 25),
-    (5, 20),
+    (1, 256),
+    (2, 128),
+    (4, 64),
+    (8, 32),
+    (16, 16),
+    (32, 8),
 ]
 
 
