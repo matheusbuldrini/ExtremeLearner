@@ -16,6 +16,15 @@ import monk1
 import monk2
 import monk3
 
+DATASET_MODULES = {
+    "iris": iris,
+    "mnist": mnist,
+    "monk1": monk1,
+    "monk2": monk2,
+    "monk3": monk3,
+}
+
+DEFAULT_DATASETS = list(DATASET_MODULES.keys())
 
 # Experiment configuration
 DATASETS = [iris, mnist, monk1, monk2, monk3]
@@ -482,8 +491,19 @@ def main():
     parser.add_argument("--job-id", type=int, help="Job number, starting at 1.")
     parser.add_argument("--num-jobs", type=int, default=5,
                         help="Number of parallel jobs used to divide the seed lists (default: 5).")
+    parser.add_argument(
+        "--datasets",
+        nargs="+",
+        choices=DATASET_MODULES.keys(),
+        default=DEFAULT_DATASETS,
+        help="Datasets to process (default: all).",
+    )
+    
     args = parser.parse_args()
 
+    global DATASETS
+    DATASETS = [DATASET_MODULES[name] for name in args.datasets]
+    
     if args.num_jobs < 1:
         parser.error("--num-jobs must be at least 1")
 
