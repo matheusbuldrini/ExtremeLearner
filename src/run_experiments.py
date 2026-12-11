@@ -2,6 +2,7 @@ import argparse
 import json
 import time
 from pathlib import Path
+from sklearn.preprocessing import StandardScaler
 
 import numpy as np
 import lms_solvers as ls
@@ -66,6 +67,19 @@ def load_dataset_splits(dataset):
     )
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
 
+# standardization (for iris)
+def preprocess_data(dataset, X_train, X_val=None, X_test=None):
+    if dataset.__name__ == "iris":
+        scaler = StandardScaler()
+        X_train = scaler.fit_transform(X_train)
+
+        if X_val is not None:
+            X_val = scaler.transform(X_val)
+
+        if X_test is not None:
+            X_test = scaler.transform(X_test)
+
+    return X_train, X_val, X_test
 
 def build_model(config, seed):
     return VotingELM(
@@ -215,6 +229,7 @@ def run_model_selection(job_id, num_jobs):
     for dataset in DATASETS:
         name = dataset.__name__
         X_train, Y_train, X_val, Y_val, _, _ = load_dataset_splits(dataset)
+        X_train, X_val, _ = preprocess_data(dataset, X_train, X_val)
         print(f"\nModel selection: {name}; job {job_id}/{num_jobs}; seeds={seeds}")
 
         for config in get_model_selection_configurations():
@@ -325,6 +340,8 @@ def run_experiments(job_id, num_jobs):
         X_train, Y_train, X_val, Y_val, X_test, Y_test = load_dataset_splits(dataset)
         X_trainval = np.concatenate((X_train, X_val), axis=0)
         Y_trainval = np.concatenate((Y_train, Y_val), axis=0)
+        X_trainval, _, X_test = preprocess_data(dataset, X_trainval, X_test=X_test)
+        
         configurations = get_experiment_configurations(best_params[name])
         print(f"\nExperiments: {name}; job {job_id}/{num_jobs}; seeds={seeds}")
 
