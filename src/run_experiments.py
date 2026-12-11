@@ -110,7 +110,7 @@ def build_model(config, seed):
         hidden_units=config["hidden_units"],
         activation=getattr(af, config["activation"]),
         regularization=config["regularization"],
-        solver=ls.np_linalg,
+        solver=ls.qr,
         initial_seed=seed,
     )
 
