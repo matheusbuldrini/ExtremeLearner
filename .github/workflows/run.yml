@@ -6,23 +6,140 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      datasets:
+        description: "Space-separated datasets to run (iris, mnist, monk1, monk2, monk3)"
+        required: false
+        type: string
+        default: "iris monk1"
+
+env:
+  DATASETS: ${{ inputs.datasets || 'iris monk1' }}
 
 jobs:
-  run:
+  model-selection:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job_id: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.15"
       - run: python -m pip install -r requirements.txt
-      - run: python src/run.py
-
-      - name: Upload results
+      - name: Run model selection
+        run: >-
+          python src/run_experiments.py
+          --phase select
+          --job-id ${{ matrix.job_id }}
+          --num-jobs 5
+          --datasets $DATASETS
+      - name: Upload model-selection results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: results
+          name: model-selection-job-${{ matrix.job_id }}
+          path: src/results/model_selection_job_${{ matrix.job_id }}.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  aggregate-selection:
+    runs-on: ubuntu-latest
+    needs: model-selection
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r requirements.txt
+      - name: Download model-selection results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: model-selection-job-*
+          path: src/results
+          merge-multiple: true
+      - name: Aggregate model-selection results
+        run: >-
+          python src/run_experiments.py
+          --phase aggregate-selection
+          --num-jobs 5
+          --datasets $DATASETS
+      - name: Upload aggregated selection results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-selection-results
+          path: src/results/
+          if-no-files-found: warn
+          retention-days: 90
+
+  experiments:
+    runs-on: ubuntu-latest
+    needs: aggregate-selection
+    strategy:
+      fail-fast: false
+      matrix:
+        job_id: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r requirements.txt
+      - name: Download aggregated selection results
+        uses: actions/download-artifact@v4
+        with:
+          name: model-selection-results
+          path: src/results
+      - name: Run final experiments
+        run: >-
+          python src/run_experiments.py
+          --phase experiments
+          --job-id ${{ matrix.job_id }}
+          --num-jobs 5
+          --datasets $DATASETS
+      - name: Upload final experiment results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-job-${{ matrix.job_id }}
+          path: src/results/experiments_job_${{ matrix.job_id }}.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  summarize:
+    runs-on: ubuntu-latest
+    needs: experiments
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r requirements.txt
+      - name: Download aggregated selection results
+        uses: actions/download-artifact@v4
+        with:
+          name: model-selection-results
+          path: src/results
+      - name: Download final experiment results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: experiment-job-*
+          path: src/results
+          merge-multiple: true
+      - name: Summarize experiments
+        run: >-
+          python src/run_experiments.py
+          --phase summarize
+          --num-jobs 5
+          --datasets $DATASETS
+      - name: Upload complete results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-results
           path: src/results/
           if-no-files-found: warn
           retention-days: 90
