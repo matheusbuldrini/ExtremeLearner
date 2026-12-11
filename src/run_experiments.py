@@ -15,6 +15,9 @@ import mnist
 import monk1
 import monk2
 import monk3
+import uci_har
+import cifar10
+import adult
 
 DATASET_MODULES = {
     "iris": iris,
@@ -22,6 +25,9 @@ DATASET_MODULES = {
     "monk1": monk1,
     "monk2": monk2,
     "monk3": monk3,
+    "uci_har": uci_har,
+    "cifar10": cifar10,
+    "adult": adult,
 }
 
 DEFAULT_DATASETS = list(DATASET_MODULES.keys())
