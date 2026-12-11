@@ -8,7 +8,7 @@ Dataset:
     784 input features
     10 output classes (digits 0-9)
 
-Images are flattened and normalized to [0, 1].
+Images are flattened and normalized to [-1, 1].
 Targets are one-hot encoded.
 """
 
