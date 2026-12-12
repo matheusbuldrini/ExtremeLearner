@@ -24,22 +24,32 @@ class VotingELM:
         return self
 
     # call predict of k ELMs then pick the most voted result
+    # if two or more classes tie, the one with the highest sum of raw outputs wins
     # predictions are integers starting in 0
     def predict(self, X):
         if len(self.models) == 0:
             raise ValueError("call fit first :)")
 
-        predictions = []
+        num_patterns = X.shape[0]
+        num_classes = self.models[0].W2.shape[1]
+
+        # how many elms voted for a class on each pattern
+        votes = np.zeros((num_patterns, num_classes))
+        # summed out() - (before argmax in elm code)
+        summed_outputs = np.zeros((num_patterns, num_classes))
+
         for model in self.models:
-            predictions.append(model.predict(X)) #model.predict returns array of size num_patterns
-        predictions = np.array(predictions)
+            outputs = model.out(X)
+            voted_class = np.argmax(outputs, axis=1) # elm predict()
+            votes[np.arange(num_patterns), voted_class] += 1
+            summed_outputs += outputs
 
-        voted_predictions = []
-        # each column of predictions array contains K predictions (one for each ELM)
-        for k_predictions in predictions.T:
-            votes = np.bincount(k_predictions) # counts how many times each number appear in the array
-            voted_predictions.append(np.argmax(votes))
+        # classes with the most votes are candidates - tie if more than one
+        candidates = (votes == votes.max(axis=1, keepdims=True))
 
-        return voted_predictions
+        # among the candidates, take the highest summed output;
+        # non-candidates get -inf so they can never win
+        summed_outputs[~candidates] = -np.inf
+        return np.argmax(summed_outputs, axis=1)
 
 
