@@ -3,7 +3,10 @@ import json
 import time
 from pathlib import Path
 from sklearn.preprocessing import StandardScaler
-
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
 import numpy as np
 import lms_solvers as ls
 import activation_functions as af
@@ -90,7 +93,7 @@ def load_dataset_splits(dataset):
     )
     return X_train, Y_train, X_val, Y_val, X_test, Y_test
 
-# standardization (for iris)
+# standardization (for iris and adult)
 def preprocess_data(dataset, X_train, X_val=None, X_test=None):
     if dataset.__name__ == "iris":
         scaler = StandardScaler()
@@ -101,6 +104,33 @@ def preprocess_data(dataset, X_train, X_val=None, X_test=None):
 
         if X_test is not None:
             X_test = scaler.transform(X_test)
+
+    elif dataset.__name__ == "adult":
+        numeric_pipeline = Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ])
+        categorical_pipeline = Pipeline([
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("one_hot", OneHotEncoder(
+                handle_unknown="ignore",
+                sparse_output=False,
+            )),
+        ])
+        preprocessor = ColumnTransformer([
+            ("numeric", numeric_pipeline, list(range(6))),
+            ("categorical", categorical_pipeline, list(range(6, 14))),
+        ])
+        X_train = preprocessor.fit_transform(X_train)
+        if X_val is not None:
+            X_val = preprocessor.transform(X_val)
+        if X_test is not None:
+            X_test = preprocessor.transform(X_test)
+        X_train = X_train.astype(np.float64)
+        if X_val is not None:
+            X_val = X_val.astype(np.float64)
+        if X_test is not None:
+            X_test = X_test.astype(np.float64)
 
     return X_train, X_val, X_test
 

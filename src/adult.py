@@ -11,11 +11,14 @@ Preprocessing:
     - '?' values are treated as missing.
     - Numeric columns are median-imputed and standardized.
     - Categorical columns are mode-imputed and one-hot encoded.
-    - All preprocessing is fitted on the official training partition only.
-    - The official test partition is transformed using the fitted preprocessor.
+    - Preprocessing is fitted by the experiment pipeline:
+        * On the inner training subset during model selection.
+        * On the complete official training partition during final assessment.
+    - Validation and test partitions are transformed using the fitted preprocessor.
 
 The resulting input dimension is determined by the categories observed in
-the training partition. Unknown test categories are ignored by the encoder.
+the corresponding training data. Unknown validation/test categories are
+ignored by the encoder.
 
 Source:
     https://archive.ics.uci.edu/dataset/2/adult
@@ -26,10 +29,6 @@ from pathlib import Path
 from urllib.request import urlopen
 
 import numpy as np
-from sklearn.impute import SimpleImputer
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
 
 DATA_DIR = Path("./data/adult")
 TRAIN_URL = (
@@ -108,24 +107,6 @@ def _read_partition(path, skip_first_line=False):
 
     return X_numeric, X_categorical, y
 
-
-def _build_preprocessors():
-    numeric_pipeline = Pipeline([
-        ("imputer", SimpleImputer(strategy="median")),
-        ("scaler", StandardScaler()),
-    ])
-
-    categorical_pipeline = Pipeline([
-        ("imputer", SimpleImputer(strategy="most_frequent")),
-        ("one_hot", OneHotEncoder(
-            handle_unknown="ignore",
-            sparse_output=False,
-        )),
-    ])
-
-    return numeric_pipeline, categorical_pipeline
-
-
 def load(official_split=False):
     train_path = _download_if_needed("adult.data", TRAIN_URL)
     test_path = _download_if_needed("adult.test", TEST_URL)
@@ -136,17 +117,12 @@ def load(official_split=False):
         skip_first_line=True,
     )
 
-    # Fit imputation, scaling and encoding on train only.
-    numeric_preprocessor, categorical_preprocessor = _build_preprocessors()
-
-    X_train_num = numeric_preprocessor.fit_transform(X_train_num)
-    X_test_num = numeric_preprocessor.transform(X_test_num)
-
-    X_train_cat = categorical_preprocessor.fit_transform(X_train_cat)
-    X_test_cat = categorical_preprocessor.transform(X_test_cat)
-
-    X_train = np.concatenate((X_train_num, X_train_cat), axis=1).astype(np.float64)
-    X_test = np.concatenate((X_test_num, X_test_cat), axis=1).astype(np.float64)
+    X_train = np.concatenate(
+        (X_train_num, X_train_cat), axis=1
+    )
+    X_test = np.concatenate(
+        (X_test_num, X_test_cat), axis=1
+    )
 
     Y_train = np.eye(2, dtype=np.float64)[y_train]
     Y_test = np.eye(2, dtype=np.float64)[y_test]
