@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       datasets:
-        description: "Space-separated datasets to run (iris, mnist, monk1, monk2, monk3, uci_har, cifar10, adult)"
+        description: "Space-separated datasets to run (iris, mnist, monk1, monk2, monk3, uci_har, cifar10, adult, monk1_1hot, monk2_1hot, monk3_1hot)"
         required: false
         type: string
-        default: "iris mnist monk1 monk2 monk3 uci_har cifar10 adult"
+        default: "iris mnist monk1 monk2 monk3 uci_har cifar10 adult monk1_1hot monk2_1hot monk3_1hot"
 
 env:
-  DATASETS: ${{ inputs.datasets || 'iris mnist monk1 monk2 monk3 uci_har cifar10 adult' }}
+  DATASETS: ${{ inputs.datasets || 'iris mnist monk1 monk2 monk3 uci_har cifar10 adult monk1_1hot monk2_1hot monk3_1hot' }}
 
 jobs:
   model-selection:

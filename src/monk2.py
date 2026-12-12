@@ -1,11 +1,9 @@
-"""
-MONK-2 classification dataset.
+"""MONK-2 classification dataset.
 
 Dataset:
     169 training samples
     432 test samples
-    6 categorical input features
-    17 one-hot encoded input features
+    6 categorical input features, scaled independently to [-1, 1]
     2 output classes (0 and 1)
 
 The official train/test split is preserved when load(official_split=True).
@@ -19,7 +17,11 @@ from urllib.request import urlopen
 import numpy as np
 
 
-def _load_split(split):
+def _get_cardinalities():
+    return (3, 3, 2, 3, 4, 2)
+
+
+def _load_split(split, one_hot=False):
     # Cache the original UCI files locally after the first download.
     data_dir = Path("./data/monks")
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -45,16 +47,18 @@ def _load_split(split):
     y = raw[:, 0].astype(int)
     attributes = raw[:, 1:7].astype(int)
 
-    # One-hot encode the six categorical attributes.
-    # Cardinalities: a1=3, a2=3, a3=2, a4=3, a5=4, a6=2.
-    cardinalities = (3, 3, 2, 3, 4, 2)
-    X = np.concatenate(
-        [
-            np.eye(cardinality, dtype=np.float64)[attributes[:, i] - 1]
-            for i, cardinality in enumerate(cardinalities)
-        ],
-        axis=1
-    )
+    cardinalities = np.array(_get_cardinalities())
+    if one_hot:
+        X = np.concatenate(
+            [
+                np.eye(cardinality, dtype=np.float64)[attributes[:, i] - 1]
+                for i, cardinality in enumerate(cardinalities)
+            ],
+            axis=1
+        )
+    else:
+        # Scale each categorical attribute independently to [-1, 1].
+        X = 2.0 * (attributes - 1) / (cardinalities - 1) - 1.0
 
     # Class labels are integers starting at 0.
     Y = np.eye(2, dtype=np.float64)[y]

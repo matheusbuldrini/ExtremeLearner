@@ -18,6 +18,9 @@ import mnist
 import monk1
 import monk2
 import monk3
+import monk1_1hot
+import monk2_1hot
+import monk3_1hot
 import uci_har
 import cifar10
 import adult
@@ -28,15 +31,18 @@ DATASET_MODULES = {
     "monk1": monk1,
     "monk2": monk2,
     "monk3": monk3,
+    "monk1_1hot": monk1_1hot,
+    "monk2_1hot": monk2_1hot,
+    "monk3_1hot": monk3_1hot,
     "uci_har": uci_har,
     "cifar10": cifar10,
     "adult": adult,
 }
 
 DEFAULT_DATASETS = list(DATASET_MODULES.keys())
+DATASETS = [iris] # will be replaced by a complete list when program reads the args
 
 # Experiment configuration
-DATASETS = [iris, mnist, monk1, monk2, monk3]
 SPLIT_SEED = 0
 VALIDATION_SET_SIZE = 0.20
 
