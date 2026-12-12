@@ -11,7 +11,7 @@ import numpy as np
 import lms_solvers as ls
 import activation_functions as af
 from voting_elm import VotingELM
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, GroupShuffleSplit
 
 import iris
 import mnist
@@ -86,6 +86,19 @@ def load_dataset_splits(dataset):
         )
     else:
         X_trainval, Y_trainval, X_test, Y_test = dataset.load(official_split=True)
+
+    # uci_har windows overlap and come from the same volunteers: a random split would
+    # put windows of the same person in train and validation (optimistic validation).
+    # so we split by subject, like the official train/test partition does.
+    if dataset.__name__ == "uci_har":
+        splitter = GroupShuffleSplit(
+            n_splits=1, test_size=VALIDATION_SET_SIZE, random_state=SPLIT_SEED
+        )
+        train_idx, val_idx = next(
+            splitter.split(X_trainval, groups=dataset.load_train_subjects())
+        )
+        return (X_trainval[train_idx], Y_trainval[train_idx],
+                X_trainval[val_idx], Y_trainval[val_idx], X_test, Y_test)
 
     X_train, X_val, Y_train, Y_val = train_test_split(
         X_trainval, Y_trainval, test_size=VALIDATION_SET_SIZE,

@@ -9,6 +9,8 @@ Official partition:
 
 The UCI-provided feature vectors are already scaled to approximately [-1, 1].
 The official subject-disjoint train/test partition is preserved.
+Windows overlap and come from the same volunteers, so the pipeline must split
+train/validation by subject (see load_train_subjects) to keep validation honest.
 
 Source:
     https://archive.ics.uci.edu/dataset/240/humanactivityrecognitionusingsmartphones
@@ -53,6 +55,13 @@ def _load_partition(split):
     labels = np.loadtxt(y_path, dtype=np.int64) - 1
 
     return X, labels
+
+
+# subject id (1-30) of each window of the official training partition, same row
+# order as X_train. Used to split train/validation by subject (no subject in both).
+def load_train_subjects():
+    _ensure_downloaded()
+    return np.loadtxt(EXTRACTED_DIR / "train" / "subject_train.txt", dtype=np.int64)
 
 
 def load(official_split=False):
